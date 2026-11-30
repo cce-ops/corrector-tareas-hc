@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Corrector de Tareas — Huella de Carbono (Feedback docente)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif;background:#f4f6f8;color:#1f2937;line-height:1.5}
+  .wrap{max-width:1450px;margin:0 auto;padding:14px}
+  header{background:#1f6f53;color:#fff;padding:14px 18px;border-radius:10px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  header h1{font-size:17px}
+  header p{font-size:12.5px;opacity:.92}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .bg-alta{background:#dcfce7;color:#166534}.bg-media{background:#fef9c3;color:#92400e}.bg-baja{background:#fee2e2;color:#991b1b}
+  .btn{border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;background:#e5e7eb;color:#111827}
+  .btn:hover{background:#d1d5db}
+  .btn.pri{background:#1f6f53;color:#fff}.btn.pri:hover{background:#165e46}
+  .btn.sec{background:#4f46e5;color:#fff}.btn.sec:hover{background:#4338ca}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .hint{font-size:12px;color:#6b7280;margin-top:4px}
+  label{font-size:12.5px;font-weight:700;color:#374151;display:block;margin-bottom:4px}
+  .input{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff}
+  .input:focus{border-color:#1f6f53;outline:none;box-shadow:0 0 0 3px rgba(31,111,83,.15)}
+  select{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+  .col{flex:1 1 220px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .dropzone{border:2px dashed #9ca3af;border-radius:10px;padding:26px;text-align:center;background:#fafafa;cursor:pointer;margin-bottom:12px;transition:border-color .2s,background .2s}
+  .dropzone.drag{border-color:#1f6f53;background:#ecfdf5}
+  .dropzone input{display:none}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+  .nowrap{white-space:nowrap}
+  .small{font-size:12px;color:#6b7280}
+  .ok{color:#166534;font-weight:700}.warn{color:#92400e;font-weight:700}.err{color:#991b1b;font-weight:700}
+  .hidden{display:none}
+  .pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:4px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff}
+  .student-card{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .student-name{font-weight:700;color:#111827}
+  .file-item{font-size:12px;background:#f3f4f6;padding:4px 8px;border-radius:6px;border:1px solid #e5e7eb;margin:2px 0;display:flex;gap:6px;align-items:center}
+  .ext{font-size:10px;font-weight:700;color:#6b7280;background:#e5e7eb;padding:1px 6px;border-radius:4px}
+  .status{font-size:11.5px;font-weight:700}
+  .st-idle{color:#6b7280}.st-work{color:#4f46e5}.st-done{color:#166534}.st-err{color:#991b1b}
+  .result-note{white-space:pre-wrap;font-size:12.5px;color:#374151;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-top:6px;max-height:220px;overflow:auto}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;color:#78350f}
+  .alert{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;color:#991b1b}
+  .okbox{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;color:#166534}
+  .tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;overflow-x:auto;border-bottom:2px solid #1f6f53;padding-bottom:8px}
+  .tab{padding:10px 16px;border:none;border-radius:8px 8px 0 0;background:#e5e7eb;font-size:13px;font-weight:700;cursor:pointer;color:#374151;border-bottom:2px solid transparent;margin-bottom:-2px}
+  .tab:hover{background:#d1d5db}
+  .tab.active{background:#fff;color:#1f6f53;border-color:#1f6f53;border-bottom:2px solid #1f6f53}
+  .subtabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .subtab{padding:7px 14px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-size:12px;cursor:pointer;color:#374151}
+  .subtab:hover{background:#f3f4f6}
+  .subtab.active{background:#1f6f53;color:#fff;border-color:#165e46}
+  #progreso{height:8px;background:#e5e7eb;border-radius:4px;margin:8px 0;overflow:hidden}
+  #barraProgreso{height:100%;background:#1f6f53;width:0%;border-radius:4px;transition:w .3s}
+  #logProgreso{font-family:ui-monospace,monospace;font-size:11.5px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:6px;padding:8px;max-height:220px;overflow:auto;display:none}
+  canvas{max-width:100%;height:auto!important}
+  .chart-wrap{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px}
+  .chart-title{font-size:13px;font-weight:700;margin-bottom:8px;color:#374151}
+  .kpi{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px;text-align:center}
+  .kpi .v{font-size:26px;font-weight:800;color:#1f6f53}
+  .kpi .l{font-size:12px;color:#6b7280}
+  .tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#eef4f2;color:#166534}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{border-bottom:1px solid #e5e7eb;padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f9fafb;font-weight:700;color:#4b5563;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
+  tr:hover{background:#f9fafb}
+  td.numa{text-align:center;font-weight:700}
+  .chip{display:inline-block;padding:1px 6px;border-radius:10px;font-size:10.5px;font-weight:700}
+  .chip-ok{background:#dcfce7;color:#166534}.chip-med{background:#fef9c3;color:#92400e}.chip-bad{background:#fee2e2;color:#991b1b}
+  .mute{color:#6b7280;font-size:11.5px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div style="font-size:22px">📝</div>
+    <div>
+      <div style="display:flex;align-items:center;gap:8px"><h1>Corrector de Tareas — Huella de Carbono</h1><span class="badge bg-alta">BYOK · Google AI Studio (Gemini)</span></div>
+      <p>Una pestaña por tarea y subgrupo · rúbricas sencillas · reintento automático de modelos · dashboard visual de notas y emisiones · exportación a Excel · coste cero en GitHub Pages.</p>
+    </div>
+  </header>
+
+  <!-- Ajustes globales -->
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:8px">⚙️ Configuración global</div>
+    <div class="row">
+      <div class="col">
+        <label>API Key de Gemini (Google AI Studio)</label>
+        <input type="password" id="apiKey" placeholder="AIzaSy..." />
+        <p class="hint">Solo vive en esta pestaña (sesión del navegador), no se guarda en servidor. Consíguela en <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#1f6f53">aistudio.google.com/app/apikey</a>. Gemini tiene nivel gratuito.</p>
+      </div>
+      <div class="col">
+        <label>Feedback disponible al alumno</label>
+        <select id="feedbackDesdePrincipio">
+          <option value="no">No — se habilita tras cerrar la entrega (recomendado)</option>
+          <option value="si">Sí — disponible desde el principio</option>
+        </select>
+        <p class="hint">Solo afecta a cuándo se publica; esta app es de uso del profesorado.</p>
+      </div>
+      <div class="col">
+        <label>Modelos de IA (orden de prueba)</label>
+        <textarea id="modelosIA" rows="2" class="input" style="resize:vertical;font-family:ui-monospace,monospace;font-size:12px">gemini-4-hydrogen, gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite</textarea>
+        <div class="small">2 reintentos por modelo · ≈3 s de espera · si fallan todos, pasa al siguiente modelo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑAS POR TAREA / SUBGRUPO -->
+  <div class="tabs" id="pestanas"></div>
+
+  <!-- CONTENIDO POR PESTAÑA (se inyecta por JS) -->
+  <div id="contenidoPestanas"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.3.136/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+  if(typeof pdfjsLib!=='undefined'){
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.3.136/build/pdf.worker.min.js';
+  }
+
+  const RUBRICA_INVENTARIO = [
+    {id:'c1',nombre:'Datos reales y anualización',desc:'Valores anuales propios con facturas/contador y conversión correcta de periodos.'},
+    {id:'c2',nombre:'Reparto proporcional',desc:'Si comparte vivienda o vehículo, indica su fracción atribuible y el criterio.'},
+    {id:'c3',nombre:'Unidades y trazabilidad',desc:'Unidades correctas (m³, kWh, kg, L), celdas verdes, fuentes verificables.'},
+    {id:'c4',nombre:'Evidencia y presentación',desc:'Documento de 1-2 páginas, ordenado, con la anualización explicada.'}
+  ];
+  const RUBRICA_HC = [
+    {id:'c1',nombre:'1-INVENTARIO completado',desc:'Celdas verdes (A2:A10, A14:P26) rellenas con datos anuales propios.'},
+    {id:'c2',nombre:'Traspaso a OCCC correcto',desc:'Unidades y alcances correctos (3-2-1-3-3), sin doble conteo ni error de orden de fracciones de residuos.'},
+    {id:'c3',nombre:'Resultado en t CO₂eq',desc:'Cinco categorías en 2-CÁLCULO (C6:C10), total C11, ≥3 decimales, sin usar Resum!E13.'},
+    {id:'c4',nombre:'Documentación y escenarios',desc:'Evidencias y, si aplica, escenarios A/B con mejora calculada (base − escenario).'}
+  ];
+  const ERRORES_TIPICOS = [
+    'Dato mensual introducido como anual (o litros como m³)',
+    'Electricidad en euros (€) en lugar de kWh',
+    'Residuos idénticos en todo el equipo (medias estadísticas)',
+    'Huella casi cero (kg sin convertir a toneladas o filas vacías)',
+    'Transporte duplicado o vehículo eléctrico contado dos veces',
+    'Fórmula de mejora invertida (escenario − base)',
+    'Error #DIV/0! en porcentaje de reducción',
+    'Total base del equipo incorrecto (media en lugar de suma)',
+    'Doble conteo de recargas del vehículo eléctrico en electricidad doméstica',
+    'Falta anualización o reparto proporcional no justificado'
+  ];
+  const TAREA_LABEL = {inventario:'Inventario Ambiental (Fase 1)', hc:'Huella de Carbono (Fase 2)'};
+  const SUBGRUPOS = ['M31','M32','M33','M34'];
+
+  const MAX_CHARS = 7000;
+  const REINTENTOS = 2;
+  const RETRASO_MS = 3000;
+
+  const app = {
+    state:{
+      apiKey:'',
+      feedbackDesdePrincipio:'no',
+      modelosIA:['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'],
+      files:[],
+      students:[],
+      results:[],
+      activeScope:null, // {tipo:'inventario'} | {tipo:'hc',subgrupo:'M31'|'todos'}
+      charts:{}
+    },
+
+    init(){
+      this.bindUI();
+      this.construirPestanas();
+      this.seleccionarPestana(this.state.activeScope || {tipo:'inventario'});
+    },
+    bindUI(){
+      const el=(id)=>document.getElementById(id);
+      el('apiKey').addEventListener('input',()=>{this.state.apiKey=el('apiKey').value.trim();this.actualizarBotones();});
+      el('modelosIA').addEventListener('change',()=>{
+        const v=el('modelosIA').value.split(',').map(s=>s.trim()).filter(Boolean);
+        this.state.modelosIA=v.length?v:this.state.modelosIA;
+      });
+      el('feedbackDesdePrincipio').addEventListener('change',()=>{this.state.feedbackDesdePrincipio=el('feedbackDesdePrincipio').value;});
+    },
+    actualizarBotones(){
+      // se llama desde el render de la pestaña activa
+    },
+
+    // ---------------- PESTAÑAS ----------------
+    construirPestanas(){
+      const cont=document.getElementById('pestanas');
+      const pestanas=[];
+      pestanas.push({label:'Inventario Ambiental (Fase 1)',scope:{tipo:'inventario'}});
+      SUBGRUPOS.forEach(sg=>pestanas.push({label:`Huella de Carbono · ${sg}`,scope:{tipo:'hc',subgrupo:sg}}));
+      pestanas.push({label:'Huella de Carbono · Todos',scope:{tipo:'hc',subgrupo:'todos'}});
+      pestanas.push({label:'Dashboard Global',scope:{tipo:'dashboard'}});
+
+      let html='';
+      pestanas.forEach((p,i)=>{
+        html+=`<button class="tab ${i===0?'active':''}" data-idx="${i}">${p.label}</button>`;
+      });
+      cont.innerHTML=html;
+      cont.addEventListener('click',(e)=>{
+        const btn=e.target.closest('.tab');
+        if(!btn) return;
+        cont.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const p=pestanas[parseInt(btn.dataset.idx)];
+        this.seleccionarPestana(p.scope);
+      });
+    },
+    seleccionarPestana(scope){
+      this.state.activeScope=scope;
+      this.renderContenidoPestana();
+    },
+    renderContenidoPestana(){
+      const cont=document.getElementById('contenidoPestanas');
+      const s=this.state.activeScope;
+      if(s.tipo==='dashboard'){
+        cont.innerHTML=this.renderDashboard();
+        this.renderDashboardCharts();
+        return;
+      }
+      const esInventario=s.tipo==='inventario';
+      const labelTarea=esInventario?TAREA_LABEL.inventario:`${TAREA_LABEL.hc} — ${s.subgrupo}`;
+      cont.innerHTML=`
+        <div class="row" style="margin-bottom:10px">
+          <div class="col" style="flex:1 1 auto">
+            <strong style="font-size:15px">${labelTarea}</strong>
+            <div class="small">${esInventario?'Tarea individual — Inventario Ambiental personal':'Entregas divididas por subgrupos (M31–M34), misma tarea'}</div>
+          </div>
+          <div class="col" style="flex:0 0 200px">
+            <button class="btn btn-sm" onclick="app.limpiarPestana()">🗑️ Limpiar esta pestaña</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div><strong>1 · Sube las entregas</strong></div>
+            <div class="small">Excel (.xlsx/.xlsm/.csv), PDF, Word (.docx/.doc). Varios archivos a la vez.</div>
+          </div>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" multiple />
+            <div style="font-size:15px;font-weight:700;margin-bottom:6px">📂 Arrastra archivos o haz clic para seleccionar</div>
+            <div class="hint">Puedes subir varios archivos de varios alumnos a la vez, en formatos mixtos: Excel (.xlsx/.xlsm/.csv), PDF y Word (.docx/.doc). La IA los agrupará por alumno y los comparará entre sí (por ejemplo, datos del Excel frente al documento de inventario).</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div><strong>2 · Alumnos detectados</strong> <span id="contAlumnos" class="badge">0</span> <span id="contArchivos" class="badge" style="background:#e5e7eb;color:#374151">0 archivos</span></div>
+          </div>
+          <div id="listaAlumnos" style="max-height:420px;overflow:auto;border:1px solid #e5e7eb;border-radius:8px;background:#fff"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div><strong>3 · Calificar con IA</strong></div>
+            <button class="btn pri" id="btnCalificar" onclick="app.calcularPestana()" disabled>🤖 Calificar entregas de esta pestaña</button>
+          </div>
+          <p class="hint">La IA evalúa cada entrega con la rúbrica de esta tarea y devuelve nota (0-10), criterios, justificación, confianza y si el profesorado debe revisar.</p>
+          <div id="progreso"><div id="barraProgreso"></div></div>
+          <div id="logProgreso"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div><strong>4 · Resultados y tabla de notas</strong> <span id="resumenResultados" class="badge"></span></div>
+            <button class="btn btn-sm" onclick="app.exportarExcelPestana()" id="btnExportar" disabled>📥 Descargar Excel (resultados)</button>
+          </div>
+          <div id="tablaResultadosWrap" class="hidden" style="overflow:auto;border:1px solid #e5e7eb;border-radius:8px;margin-top:8px">
+            <table id="tablaResultados">
+              <thead>
+                <tr>
+                  <th style="width:36px"><input type="checkbox" id="selTodos" /></th>
+                  <th>Alumno</th><th class="nowrap" style="width:70px">ID</th><th class="nowrap" style="width:80px">Subgrupo</th>
+                  <th class="numa" style="width:50px">C1</th><th class="numa" style="width:50px">C2</th><th class="numa" style="width:50px">C3</th><th class="numa" style="width:50px">C4</th>
+                  <th class="numa" style="width:55px">Nota</th><th style="width:280px">Justificación</th><th class="nowrap" style="width:74px">Confianza</th><th class="nowrap" style="width:100px">Revisar profesor</th><th style="width:100px">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpoResultados"></tbody>
+            </table>
+          </div>
+          <div id="panelInforme" class="hidden"></div>
+        </div>
+
+        <div class="card hidden" id="panelDetalle">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div><strong>Detalle de entrega</strong></div><button class="btn btn-sm" onclick="app.cerrarDetalle()">✕ Cerrar</button>
+          </div>
+          <div id="detalleContenido"></div>
+        </div>
+      `;
+      this.bindPestanaUI();
+      this.renderListaAlumnos();
+      this.renderResultados();
+    },
+    bindPestanaUI(){
+      const el=(id)=>document.getElementById(id);
+      el('fileInput').addEventListener('change',(e)=>this.agregarArchivos(e.target.files));
+      el('dropzone').addEventListener('dragover',(e)=>{e.preventDefault();el('dropzone').classList.add('drag');});
+      el('dropzone').addEventListener('dragleave',()=>el('dropzone').classList.remove('drag'));
+      el('dropzone').addEventListener('drop',(e)=>{e.preventDefault();el('dropzone').classList.remove('drag');this.agregarArchivos(e.dataTransfer.files);});
+      el('selTodos').addEventListener('change',(e)=>{
+        document.querySelectorAll('#cuerpoResultados .selRow').forEach(cb=>cb.checked=e.target.checked);
+      });
+    },
+    limpiarPestana(){
+      const s=this.state.activeScope;
+      this.state.files=this.state.files.filter(f=>{
+        const sameTarea=(s.tipo==='inventario')=== (f.tarea==='inventario');
+        if(!sameTarea) return true;
+        if(s.tipo==='hc') return f.subgrupo!==s.subgrupo && f.subgrupo!=='todos';
+        return true;
+      });
+      this.state.students=this.state.students.filter(st=>{
+        const sameTarea=(s.tipo==='inventario')=== (st.tarea==='inventario');
+        if(!sameTarea) return true;
+        if(s.tipo==='hc') return st.subgrupo!==s.subgrupo && st.subgrupo!=='todos';
+        return true;
+      });
+      this.state.results=this.state.results.filter(r=>{
+        const sameTarea=(s.tipo==='inventario')=== (r.tarea==='inventario');
+        if(!sameTarea) return true;
+        if(s.tipo==='hc') return r.subgrupo!==s.subgrupo && r.subgrupo!=='todos';
+        return true;
+      });
+      this.renderContenidoPestana();
+    },
+
+    // ---------------- Archivos y alumnos ----------------
+    agregarArchivos(fileList){
+      const s=this.state.activeScope;
+      const tarea=s.tipo==='inventario'?'inventario':'hc';
+      const subgrupo=s.tipo==='hc'?s.subgrupo:'todos';
+      Array.from(fileList).forEach(file=>{
+        const ext=(file.name.split('.').pop()||'').toLowerCase();
+        if(!['xlsx','xlsm','csv','pdf','docx','doc'].includes(ext)) return;
+        const reader=new FileReader();
+        reader.onload=()=>{
+          const parsed=this.parseStudent(file.name);
+          const fobj={file,name:file.name,ext,buffer:reader.result,studentKey:parsed.key,studentName:parsed.name,studentId:parsed.id,tarea,subgrupo,text:'',textErr:''};
+          this.state.files.push(fobj);
+          this.agruparAlumnos();
+          this.renderListaAlumnos();
+          this.actualizarBotonesPestana();
+          if(ext!=='doc') this.extraerTexto(fobj);
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    },
+    parseStudent(name){
+      const m=name.match(/^(.+?)_(\d+)_assignsubmission_file_/i);
+      if(m) return {key:m[1].trim()+'_'+m[2],name:m[1].trim(),id:m[2]};
+      const base=name.replace(/\.[^/.]+$/,'');
+      return {key:base,name:base,id:''};
+    },
+    agruparAlumnos(){
+      const map=new Map();
+      this.state.files.forEach(f=>{
+        if(!map.has(f.studentKey)) map.set(f.studentKey,{key:f.studentKey,name:f.studentName,id:f.studentId,files:[],tarea:f.tarea,subgrupo:f.subgrupo});
+        map.get(f.studentKey).files.push(f);
+      });
+      this.state.students=Array.from(map.values());
+    },
+    renderListaAlumnos(){
+      const s=this.state.activeScope;
+      let lista=this.state.students.filter(st=>{
+        if(s.tipo==='inventario') return st.tarea==='inventario';
+        return st.tarea==='hc' && (st.subgrupo===s.subgrupo || st.subgrupo==='todos');
+      });
+      lista=lista.filter(st=>st.files.some(f=>f.tarea===lista[0]&&true));
+      document.getElementById('contAlumnos').textContent=lista.length;
+      document.getElementById('contArchivos').textContent=this.state.files.filter(f=>{
+        if(s.tipo==='inventario') return f.tarea==='inventario';
+        return f.tarea==='hc' && (f.subgrupo===s.subgrupo || f.subgrupo==='todos');
+      }).length+' archivos';
+      const cont=document.getElementById('listaAlumnos');
+      if(lista.length===0){cont.innerHTML='<div class="small">No hay alumnos para esta pestaña. Sube archivos.</div>';return;}
+      let html='';
+      lista.forEach(st=>{
+        const ya=this.state.results.some(r=>r.key===st.key&&r.tarea===st.tarea&&(s.tipo!=='hc'||r.subgrupo===st.subgrupo||st.subgrupo==='todos'));
+        const filesHtml=st.files.map(f=>{
+          const stt=f.textErr?' st-err':(f.text?' st-done':' st-idle');
+          const tx=f.textErr?'error de extracción':(f.text?`${f.text.length} chars`:'pendiente');
+          return `<div class="file-item"><span class="ext">${f.ext.toUpperCase()}</span><span class="mono nowrap" title="${f.name}">${f.name.length>45?f.name.slice(0,42)+'…':f.name}</span><span class="status ${stt}">${tx}</span></div>`;
+        }).join('');
+        html+=`<div class="student-card">
+          <div style="flex:1 1 230px"><div class="student-name">${st.name}</div><div class="small mono">${st.id?'ID '+st.id:'sin ID'} · ${st.subgrupo}</div></div>
+          <div style="flex:1 1 340px">${filesHtml}</div>
+          <div style="flex:0 0 150px">
+            <button class="${ya?'btn.sec':'btn'} btn-sm" onclick="app.calificarAlumno('${st.key}')" ${ya?'title="Ya calificado"':''}>${ya?'Recalcular':'Calificar'}</button>
+          </div>
+        </div>`;
+      });
+      cont.innerHTML=html;
+    },
+    async extraerTexto(fobj){
+      try{
+        let txt='';
+        const ext=fobj.ext;
+        if(ext==='xlsx'||ext==='xlsm'||ext==='csv'){
+          const wb=XLSX.read(fobj.buffer,{type:'array'});
+          wb.SheetNames.forEach(sn=>{
+            const ws=wb.Sheets[sn];
+            const range=XLSX.utils.decode_range(ws['!ref']||'A1');
+            txt+=`[Hoja: ${sn}]\n`;
+            for(let r=range.s.r;r<=range.e.r;r++){
+              const fila=[];
+              for(let c=range.s.c;c<=range.e.c;c++){
+                const cell=ws[XLSX.utils.encode_cell({r,c})];
+                if(cell) fila.push(cell.w!=null?String(cell.w):String(cell.v));
+              }
+              if(fila.some(x=>x!=null&&x!=='')) txt+=fila.join('\t')+'\n';
+            }
+            txt+='\n';
+          });
+        }else if(ext==='pdf'){
+          if(typeof pdfjsLib==='undefined') throw new Error('pdf.js no cargado');
+          const loading=pdfjsLib.getDocument({data:fobj.buffer});
+          const doc=await loading.promise;
+          for(let i=1;i<=doc.numPages;i++){
+            const page=await doc.getPage(i);
+            const tc=await page.getTextContent();
+            txt+=tc.items.map(it=>it.str).join(' ')+'\n';
+          }
+          doc.destroy();
+        }else if(ext==='docx'){
+          const res=await mammoth.extractFromArrayBuffer({arrayBuffer:fobj.buffer});
+          txt=res.value||'';
+        }else if(ext==='doc'){
+          throw new Error('.doc binario no legible automáticamente');
+        }
+        fobj.text=txt.slice(0,MAX_CHARS);
+      }catch(e){
+        fobj.textErr=e.message;
+      }
+      this.renderListaAlumnos();
+    },
+
+    // ---------------- Calificación ----------------
+    async calcularPestana(){
+      if(!this.state.apiKey){alert('Introduce tu API Key de Gemini.');return;}
+      const s=this.state.activeScope;
+      let scope=this.state.students.filter(st=>{
+        if(s.tipo==='inventario') return st.tarea==='inventario';
+        return st.tarea==='hc' && (st.subgrupo===s.subgrupo || st.subgrupo==='todos');
+      });
+      scope=scope.filter(st=>st.files.some(f=>f.tarea===st.tarea));
+      if(scope.length===0){alert('No hay entregas para calificar en esta pestaña.');return;}
+      const pend=scope.filter(st=>!this.state.results.some(r=>r.key===st.key&&r.tarea===st.tarea&&(s.tipo!=='hc'||r.subgrupo===st.subgrupo||st.subgrupo==='todos')));
+      if(pend.length===0){
+        if(!confirm('Todos los alumnos de esta pestaña ya están calificados. ¿Recalcular todos?')) return;
+      }
+      const todo=pend.length?pend:scope;
+      document.getElementById('logProgreso').style.display='block';
+      document.getElementById('logProgreso').textContent='';
+      let i=0;
+      const log=(m)=>{document.getElementById('logProgreso').textContent+=m+'\n';document.getElementById('logProgreso').scrollTop=document.getElementById('logProgreso').scrollHeight;};
+      for(const st of todo){
+        i++;
+        document.getElementById('barraProgreso').style.width=Math.round((i/todo.length)*100)+'%';
+        log(`[${i}/${todo.length}] ${st.name} (${st.subgrupo})`);
+        await this.calificarAlumno(st.key);
+        const r=this.obtenerResultado(st.key);
+        log(`  → nota ${r?r.nota.toFixed(1):'—'}`);
+      }
+      this.renderListaAlumnos();
+      this.renderResultados();
+      document.getElementById('tablaResultadosWrap').classList.remove('hidden');
+      document.getElementById('panelInforme').classList.remove('hidden');
+      this.renderPanelInforme();
+      this.actualizarBotonesPestana();
+    },
+    obtenerResultado(key){
+      const s=this.state.activeScope;
+      return this.state.results.find(r=>r.key===key&&r.tarea===((s.tipo==='inventario')?'inventario':'hc')&&(s.tipo!=='hc'||r.subgrupo===this.estadoSubgrupoAlumno(key)||s.subgrupo==='todos'));
+    },
+    estadoSubgrupoAlumno(key){
+      const st=this.state.students.find(x=>x.key===key);
+      return st?st.subgrupo:null;
+    },
+    async calificarAlumno(key){
+      const st=this.state.students.find(x=>x.key===key);
+      if(!st) return;
+      const s=this.state.activeScope;
+      const archivos=st.files.filter(f=>f.tarea===st.tarea);
+      for(const f of archivos) if(!f.text&&!f.textErr) await this.extraerTexto(f);
+      const textos=archivos.map(f=>`--- ARCHIVO: ${f.name} ---\n${f.text||'[no se pudo extraer texto]'}\n`).join('\n');
+      const rubrica=s.tipo==='inventario'?RUBRICA_INVENTARIO:RUBRICA_HC;
+      const rubHtml=rubrica.map(c=>`- ${c.nombre} (0-2): ${c.desc}`).join('\n');
+      const prompt=`Eres un profesor que corrige entregas universitarias de "Huella de Carbono y Economía Circular".
+
+TAREA: ${TAREA_LABEL[st.tarea]}
+SUBGRUPO: ${st.subgrupo}
+ALUMNO: ${st.name} (ID ${st.id})
+
+RÚBRICA (califica cada criterio de 0 a 2: 0=no cumple, 1=parcial, 2=cumple):
+${rubHtml}
+
+ENTREGA DEL ALUMNO (contenido extraído de sus archivos adjuntos, uno por bloque):
+${textos.slice(0,MAX_CHARS*2)}
+
+INSTRUCCIONES:
+1. Evalúa cada criterio (0-2) y calcula la nota sobre 10 = (suma de criterios / ${rubrica.length*2}) * 10, redondeada a 1 decimal.
+2. Compara explícitamente los archivos del mismo alumno (por ejemplo, los datos del Excel frente al documento de inventario o el informe): detecta incoherencias, valores que no cuadran, unidades distintas o datos faltantes en un archivo pero presentes en otro.
+3. Devuelve SOLO un objeto JSON (sin texto antes ni después) con estas claves:
+   - "nota": número 0-10
+   - "criterios": array de {nombre, nota (0-2), comentario (corto)}
+   - "justificacion": texto corto (máx 4 líneas) explicando la nota
+   - "confianza": "alta" | "media" | "baja" (qué tan segura está la IA de la nota)
+   - "revisarProfesor": true/false (true si recomiendas revisión manual)
+   - "erroresTypicos": array de strings de esta lista: ${JSON.stringify(ERRORES_TIPICOS)} que hayas detectado
+   - "emisiones_tco2eq": número estimado de emisiones totales en t CO2eq si se detecta en la entrega, o null
+   - "comparacionArchivos": texto corto (máx 3 líneas) sobre la consistencia entre los archivos subidos (si coinciden o hay discrepancias), o "—" si solo hay un archivo
+4. Si falta información clave para calificar, marca confianza "baja" y revisarProfesor true.
+5. Sé estricto pero justo. Responde únicamente el JSON.`;
+
+      const res=await this.llamarIAConReintentos(prompt);
+      let nota=0,criterios=[],just='',confianza='baja',revisar=true,errores=[],emisiones=null,comparacion='—',raw='';
+      if(res.ok){
+        try{
+          const t=res.texto;
+          const ini=t.indexOf('{'), fin=t.lastIndexOf('}');
+          const obj=JSON.parse(t.slice(ini,fin+1));
+          nota=Number(obj.nota)||0;
+          criterios=Array.isArray(obj.criterios)?obj.criterios:[];
+          just=obj.justificacion||'';
+          confianza=obj.confianza||'baja';
+          revisar=obj.revisarProfesor===true;
+          errores=Array.isArray(obj.erroresTypicos)?obj.erroresTypicos:[];
+          emisiones=obj.emisiones_tco2eq!=null?Number(obj.emisiones_tco2eq):null;
+          comparacion=obj.comparacionArchivos||'—';
+          raw=t;
+        }catch(e){
+          revisar=true;confianza='baja';just='Error parseando respuesta de la IA: '+e.message;
+        }
+      }else{
+        revisar=true;confianza='baja';just='No se pudo obtener respuesta de la IA tras probar todos los modelos y reintentos. Revisa tu API Key o inténtalo más tarde.';
+      }
+      nota=Math.max(0,Math.min(10,Math.round(nota*10)/10));
+      while(criterios.length<rubrica.length) criterios.push({nombre:rubrica[criterios.length].nombre,nota:0,comentario:''});
+      criterios=criterios.slice(0,rubrica.length);
+
+      const existente=this.state.results.findIndex(r=>r.key===key&&r.tarea===st.tarea&&(s.tipo!=='hc'||r.subgrupo===st.subgrupo||st.subgrupo==='todos'));
+      const registro={
+        key,nombre:st.name,id:st.id,subgrupo:st.subgrupo,tarea:st.tarea,nota,criterios,justificacion:just,confianza,revisar,errores,emisiones,comparacion,fecha:new Date().toISOString(),raw,textos
+      };
+      if(existente>=0) this.state.results[existente]=registro; else this.state.results.push(registro);
+    },
+    async llamarIAConReintentos(prompt){
+      const modelos=this.state.modelosIA;
+      for(let mi=0;mi<modelos.length;mi++){
+        const modelo=modelos[mi];
+        for(let r=0;r<REINTENTOS;r++){
+          const nro=r+1;
+          try{
+            const btn=document.getElementById('btnCalificar');
+            const tx=btn.textContent;
+            btn.textContent=`Probando ${modelo} (intento ${nro})…`;
+            const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${this.state.apiKey}`,{
+              method:'POST',headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:1200}})
+            });
+            btn.textContent=tx;
+            if(!resp.ok) throw new Error('HTTP '+resp.status);
+            const data=await resp.json();
+            const texto=data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]?data.candidates[0].content.parts[0].text:'';
+            if(!texto) throw new Error('Respuesta vacía');
+            return {ok:true,texto,modelo,reintentos:r};
+          }catch(e){
+            if(r<REINTENTOS-1){
+              await new Promise(res=>setTimeout(res,RETRASO_MS*(r+1)));
+            }
+          }
+        }
+      }
+      return {ok:false};
+    },
+
+    // ---------------- Resultados tabla ----------------
+    renderResultados(){
+      const s=this.state.activeScope;
+      const scope=this.state.results.filter(r=>{
+        if(s.tipo==='inventario') return r.tarea==='inventario';
+        return r.tarea==='hc' && (r.subgrupo===s.subgrupo || s.subgrupo==='todos');
+      });
+      const body=document.getElementById('cuerpoResultados');
+      body.innerHTML='';
+      scope.forEach(r=>{
+        const filasC=r.criterios.map((c,i)=>`<td class="numa">${c!=null?c.nota:'—'}</td>`).join('');
+        const colorN=r.nota>=7?'ok':(r.nota>=5?'warn':'err');
+        const com=r.criterios.map((c,i)=>`<strong>${r.criterios[i]&&r.criterios[i].nombre||'C'+(i+1)}:</strong> ${c.nota}/2`).join(' · ');
+        const em=r.emisiones!=null?` ${r.emisiones.toFixed(2)} t CO₂eq`:'';
+        const html=`<tr>
+          <td><input type="checkbox" class="selRow" data-key="${r.key}" /></td>
+          <td>${r.nombre}${em}</td><td class="nowrap">${r.id||'—'}</td><td class="nowrap">${r.subgrupo}</td>
+          ${filasC}
+          <td class="numa ${colorN}">${r.nota.toFixed(1)}</td>
+          <td><div class="result-note">${r.justificacion}</div><div class="small mono">${com}</div></td>
+          <td><span class="badge bg-${r.confianza}">${r.confianza.charAt(0).toUpperCase()+r.confianza.slice(1)}</span></td>
+          <td>${r.revisar?'<span class="err">⚠️ Sí</span>':'<span class="ok">No</span>'}</td>
+          <td><button class="btn btn-sm" onclick="app.verDetalle('${r.key}')">Detalle</button></td>
+        </tr>`;
+        body.innerHTML+=html;
+      });
+      document.getElementById('resumenResultados').textContent=scope.length+' calificadas'+(scope.length?' · media '+(scope.reduce((a,r)=>a+r.nota,0)/scope.length).toFixed(1):'');
+      document.getElementById('btnExportar').disabled=scope.length===0;
+    },
+    actualizarBotonesPestana(){
+      const s=this.state.activeScope;
+      let hay=false;
+      if(s.tipo==='inventario') hay=this.state.files.some(f=>f.tarea==='inventario');
+      else hay=this.state.files.some(f=>f.tarea==='hc' && (f.subgrupo===s.subgrupo||f.subgrupo==='todos'));
+      const btn=document.getElementById('btnCalificar');
+      if(btn) btn.disabled=!(hay&&!!this.state.apiKey);
+    },
+
+    verDetalle(key){
+      const r=this.state.results.find(x=>x.key===key);
+      if(!r) return;
+      const st=this.state.students.find(x=>x.key===key);
+      const archivos=st?st.files.filter(f=>f.tarea===r.tarea):[];
+      const filesHtml=archivos.map(f=>`<div class="file-item"><span class="ext">${f.ext.toUpperCase()}</span><span class="mono" title="${f.name}">${f.name}</span>${f.textErr?'<span class="status st-err">error: '+f.textErr+'</span>':''}</div>`).join('');
+      document.getElementById('detalleContenido').innerHTML=`
+        <div class="student-name">${r.nombre} ${r.id?'('+r.id+')':''} · ${r.subgrupo} · ${TAREA_LABEL[r.tarea]}</div>
+        <div style="margin:8px 0"><strong>Nota:</strong> <span class="${r.nota>=7?'ok':(r.nota>=5?'warn':'err')}">${r.nota.toFixed(1)}/10</span> &nbsp; <strong>Confianza:</strong> <span class="badge bg-${r.confianza}">${r.confianza}</span> &nbsp; <strong>Revisar:</strong> ${r.revisar?'Sí':'No'}</div>
+        <div style="margin:8px 0"><strong>Emisiones detectadas:</strong> <span class="small">${r.emisiones!=null?r.emisiones.toFixed(2)+' t CO₂eq':'—'}</span></div>
+        <div style="margin:8px 0"><strong>Comparación entre archivos:</strong> <div class="result-note" style="max-height:120px">${r.comparacion||'—'}</div></div>
+        <div style="margin:8px 0"><strong>Justificación:</strong> <div class="result-note">${r.justificacion}</div></div>
+        <div style="margin:8px 0"><strong>Criterios:</strong> <div class="small">${r.criterios.map(c=>c.nombre+': '+c.nota+'/2').join(' · ')}</div></div>
+        <div style="margin:8px 0"><strong>Errores típicos detectados:</strong> <span class="small">${r.errores.length?r.errores.join(' · '):'Ninguno'}</span></div>
+        <div style="margin:8px 0"><strong>Archivos:</strong> ${filesHtml||'(ninguno)'}</div>
+        <div style="margin:8px 0"><strong>Texto extraído (editable):</strong><br><textarea id="detalleTexto" style="width:100%;font-family:ui-monospace,monospace;font-size:11.5px">${r.textos||''}</textarea></div>
+        <div style="margin-top:8px"><button class="btn btn-sm" onclick="app.guardarDetalle('${key}')">Guardar cambios</button> <button class="btn btn-sm" onclick="app.recalcular('${key}')">Recalcular IA</button></div>
+        <div id="detalleMsg" class="small"></div>
+      `;
+      document.getElementById('panelDetalle').classList.remove('hidden');
+    },
+    cerrarDetalle(){document.getElementById('panelDetalle').classList.add('hidden');},
+    async guardarDetalle(key){
+      const r=this.state.results.find(x=>x.key===key);
+      if(!r) return;
+      const ta=document.getElementById('detalleTexto');
+      if(ta) r.justificacion=ta.value;
+      this.cerrarDetalle();
+      this.renderResultados();
+      this.renderPanelInforme();
+      document.getElementById('detalleMsg').textContent='Guardado.';
+    },
+    async recalcular(key){
+      this.cerrarDetalle();
+      await this.calificarAlumno(key);
+      this.renderResultados();
+      this.renderPanelInforme();
+    },
+
+    // ---------------- Panel informe pestaña ----------------
+    renderPanelInforme(){
+      const s=this.state.activeScope;
+      const scope=this.state.results.filter(r=>{
+        if(s.tipo==='inventario') return r.tarea==='inventario';
+        return r.tarea==='hc' && (r.subgrupo===s.subgrupo || s.subgrupo==='todos');
+      });
+      const panel=document.getElementById('panelInforme');
+      const total=scope.length;
+      if(total===0){panel.classList.add('hidden');return;}
+      const media=scope.reduce((a,r)=>a+r.nota,0)/total;
+      const n10=scope.filter(r=>r.nota>=9.95).length;
+      const pct10=Math.round(n10/total*100);
+      const regla14=pct10>=25;
+      const revisar=scope.filter(r=>r.revisar||r.confianza==='baja');
+      const conteo={};scope.forEach(r=>{r.errores.forEach(e=>{conteo[e]=(conteo[e]||0)+1});});
+      const erroresOrdenados=Object.entries(conteo).sort((a,b)=>b[1]-a[1]).slice(0,8);
+      const emisionesValidas=scope.filter(r=>r.emisiones!=null);
+      let mediaEm='—', emTxt='';
+      if(emisionesValidas.length){
+        const me=emisionesValidas.reduce((a,r)=>a+r.emisiones,0)/emisionesValidas.length;
+        mediaEm=me.toFixed(2);
+        emTxt=`· media emisiones reportadas: ${mediaEm} t CO₂eq`;
+      }
+      panel.innerHTML=`
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px">👩‍🏫 Informe profesorado — ${TAREA_LABEL[s.tarea]}${s.tipo==='hc'?' · '+s.subgrupo:''}</div>
+        <div class="grid" style="margin-bottom:10px">
+          <div class="kpi"><div class="v">${total}</div><div class="l">Entregas calificadas</div></div>
+          <div class="kpi"><div class="v">${media.toFixed(2)}/10</div><div class="l">Nota media</div></div>
+          <div class="kpi"><div class="v">${pct10}%</div><div class="l">Con nota 10 (${n10})</div></div>
+          <div class="kpi"><div class="v">${regla14?'Cumple':'Revisar'}</div><div class="l">Regla 1/4 (≥25 % con 10)</div></div>
+          <div class="kpi"><div class="v">${revisar.length}</div><div class="l">A revisar por profesorado</div></div>
+          <div class="kpi"><div class="v" style="font-size:20px">${mediaEm}</div><div class="l">Media emisiones reportadas ${emisionesValidas.length?'t CO₂eq':''}</div></div>
+        </div>
+        ${!regla14&&total>0?`<div class="alert">⚠️ <strong>Regla del 1/4:</strong> menos del 25 % de los alumnos tiene un 10. Salvo que haya deficiencias importantes, considera revisar las notas antes de publicar.</div>`:''}
+        <div style="margin-top:8px"><div style="font-weight:700;font-size:12.5px;margin-bottom:6px">Errores típicos más frecuentes</div><div id="listaErrores">${erroresOrdenados.length?erroresOrdenados.map(([e,c])=>`<div class="file-item"><span class="ext">${c}</span><span>${e}</span></div>`).join(''):'<div class="small">Sin errores típicos detectados.</div>'}</div></div>
+        <div style="margin-top:8px"><div style="font-weight:700;font-size:12.5px;margin-bottom:6px">Entregas que el profesorado debería revisar</div><div id="listaRevisar">${revisar.length?revisar.map(r=>`<div class="file-item"><span class="ext">${r.subgrupo}</span><span>${r.nombre}</span><span class="status ${r.confianza==='baja'?'st-err':'st-warn'}">${r.confianza}</span></div>`).join(''):'<div class="small">Ninguna entrega requiere revisión obligatoria.</div>'}</div></div>
+      `;
+      panel.classList.remove('hidden');
+    },
+
+    // ---------------- DASHBOARD GLOBAL ----------------
+    renderDashboard(){
+      const todos=this.state.results;
+      const porTarea={inventario:todos.filter(r=>r.tarea==='inventario'),hc:todos.filter(r=>r.tarea==='hc')};
+      const total=todos.length;
+      const mediaTotal=total?todos.reduce((a,r)=>a+r.nota,0)/total:0;
+      const n10Total=total?todos.filter(r=>r.nota>=9.95).length:0;
+      const pct10Total=total?Math.round(n10Total/total*100):0;
+      const emisionesValidas=todos.filter(r=>r.emisiones!=null);
+      const mediaEm=emisionesValidas.length?emisionesValidas.reduce((a,r)=>a+r.emisiones,0)/emisionesValidas.length:0;
+      return `
+        <div class="row" style="margin-bottom:10px"><div class="col"><strong style="font-size:15px">Dashboard Global — Todas las tareas</strong></div></div>
+        <div class="grid">
+          <div class="kpi"><div class="v">${total}</div><div class="l">Entregas calificadas (total)</div></div>
+          <div class="kpi"><div class="v">${mediaTotal.toFixed(2)}/10</div><div class="l">Nota media global</div></div>
+          <div class="kpi"><div class="v">${pct10Total}%</div><div class="l">Con nota 10 (${n10Total})</div></div>
+          <div class="kpi"><div class="v">${emisionesValidas.length}</div><div class="l">Con emisiones detectadas</div></div>
+          <div class="kpi"><div class="v">${mediaEm.toFixed(2)}</div><div class="l">Media emisiones (t CO₂eq)</div></div>
+          <div class="kpi"><div class="v">${porTarea.inventario.length}</div><div class="l">Inventario Ambiental</div></div>
+          <div class="kpi"><div class="v">${porTarea.hc.length}</div><div class="l">Huella de Carbono</div></div>
+        </div>
+        <div class="grid">
+          <div class="chart-wrap" style="grid-column:span 2"><div class="chart-title">Distribución de notas (0-10)</div><canvas id="grafNotas"></canvas></div>
+          <div class="chart-wrap" style="grid-column:span 2"><div class="chart-title">Notas por tarea y subgrupo</div><canvas id="grafBarras"></canvas></div>
+          <div class="chart-wrap"><div class="chart-title">Errores típicos más frecuentes</div><canvas id="grafErrores"></canvas></div>
+          <div class="chart-wrap"><div class="chart-title">Emisiones reportadas por alumno (t CO₂eq)</div><canvas id="grafEmisiones"></canvas></div>
+        </div>
+        <div class="note">Los gráficas se actualizan al calificar. Los valores de emisiones son los que la IA detecta en el texto de la entrega (si los encuentra).</div>
+      `;
+    },
+    renderDashboardCharts(){
+      const todos=this.state.results;
+      if(!todos.length) return;
+      // notas histograma
+      const bins=[0,0,0,0,0,0,0,0,0,0,0]; // 0-1,1-2,...,9-10
+      todos.forEach(r=>{const b=Math.min(10,Math.floor(r.nota));bins[b]++;});
+      this.chart('grafNotas','bar',{labels:['0-1','1-2','2-3','3-4','4-5','5-6','6-7','7-8','8-9','9-10'],datasets:[{label:'Alumnos',data:bins,backgroundColor:'#1f6f53'}]},{beginAtZero:true});
+      // barras por tarea/subgrupo
+      const grupos={};
+      todos.forEach(r=>{const g=r.tarea==='inventario'?'Inventario':(`HC ${r.subgrupo}`);if(!grupos[g])grupos[g]=[];grupos[g].push(r.nota);});
+      const labelsG=Object.keys(grupos);
+      const mediasG=labelsG.map(g=>grupos[g].reduce((a,b)=>a+b,0)/grupos[g].length);
+      this.chart('grafBarras','bar',{labels:labelsG,datasets:[{label:'Nota media',data:mediasG,backgroundColor:labelsG.map(()=>'#4f46e5')}]},{beginAtZero:true,max:10});
+      // errores
+      const conteo={};todos.forEach(r=>{r.errores.forEach(e=>{conteo[e]=(conteo[e]||0)+1});});
+      const errOrd=Object.entries(conteo).sort((a,b)=>b[1]-a[1]).slice(0,8).reverse();
+      this.chart('grafErrores','bar',{labels:errOrd.map(e=>e[0]),datasets:[{label:'Frecuencia',data:errOrd.map(e=>e[1]),backgroundColor:'#b45309'}]},{indexAxis:'y',beginAtZero:true});
+      // emisiones
+      const emVal=todos.filter(r=>r.emisiones!=null).sort((a,b)=>a.emisiones-b.emisiones);
+      this.chart('grafEmisiones','bar',{labels:emVal.map(r=>r.nombre),datasets:[{label:'t CO₂eq',data:emVal.map(r=>r.emisiones),backgroundColor:'#15803d'}]},{beginAtZero:true});
+    },
+    chart(id,tipo,cfg,opts){
+      const cv=document.getElementById(id);
+      if(!cv) return;
+      if(this.state.charts[id]) this.state.charts[id].destroy();
+      this.state.charts[id]=new Chart(cv.getContext('2d'),{type:tipo,data:cfg,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:opts||{}}});
+    },
+
+    // ---------------- Exportación Excel pestaña ----------------
+    exportarExcelPestana(){
+      const s=this.state.activeScope;
+      const scope=this.state.results.filter(r=>{
+        if(s.tipo==='inventario') return r.tarea==='inventario';
+        return r.tarea==='hc' && (r.subgrupo===s.subgrupo || s.subgrupo==='todos');
+      });
+      if(!scope.length) return;
+      const wb=XLSX.utils.book_new();
+      const filas=scope.map(r=>({
+        Alumno:r.nombre, ID:r.id||'', Subgrupo:r.subgrupo, Tarea:TAREA_LABEL[r.tarea],
+        C1:(r.criterios[0]&&r.criterios[0].nota)||'', C2:(r.criterios[1]&&r.criterios[1].nota)||'',
+        C3:(r.criterios[2]&&r.criterios[2].nota)||'', C4:(r.criterios[3]&&r.criterios[3].nota)||'',
+        Nota:r.nota, Justificacion:r.justificacion, Confianza:r.confianza, RevisarProfesor:r.revisar?'SÍ':'NO',
+        Emisiones_tCO2eq:r.emisiones!=null?r.emisiones:'',
+        Comparacion_archivos:r.comparacion||'—',
+        Fecha:new Date().toISOString().slice(0,10)
+      }));
+      const ws=XLSX.utils.json_to_sheet(filas);
+      XLSX.utils.book_append_sheet(wb,ws,'Resultados');
+      const media=scope.reduce((a,r)=>a+r.nota,0)/scope.length;
+      const n10=scope.filter(r=>r.nota>=9.95).length;
+      const pct10=scope.length?Math.round(n10/scope.length*100):0;
+      const informe=[{Metrica:'Total entregas calificadas',Valor:scope.length},{Metrica:'Nota media',Valor:media.toFixed(2)},{Metrica:'Alumnos con nota 10',Valor:n10},{Metrica:'% con nota 10',Valor:pct10+' %'},{Metrica:'Regla 1/4 (mínimo 25 % con 10)',Valor:pct10>=25?'Cumple':'REVISAR - menos del 25 % con 10'},{Metrica:'Entregas a revisar por profesorado',Valor:scope.filter(r=>r.revisar||r.confianza==='baja').length},{Metrica:'Media emisiones reportadas (t CO₂eq)',Valor:scope.filter(r=>r.emisiones!=null).length?scope.filter(r=>r.emisiones!=null).reduce((a,r)=>a+r.emisiones,0)/scope.filter(r=>r.emisiones!=null).length:'—'}];
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(informe),'Informe profesor');
+      const errConteo={};scope.forEach(r=>{r.errores.forEach(e=>{errConteo[e]=(errConteo[e]||0)+1});});
+      const errRows=[{Error_tipico:'Error típico',Frecuencia:'Frecuencia'}].concat(Object.entries(errConteo).sort((a,b)=>b[1]-a[1]).map(([e,c])=>({Error_tipico:e,Frecuencia:c})));
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(errRows),'Errores típicos');
+      const nom=`corrector_${s.tipo==='inventario'?'inventario':'hc'+(s.subgrupo==='todos'?'todos':s.subgrupo)}.xlsx`;
+      XLSX.writeFile(wb,nom);
+    }
+  };
+
+  window.app=app;
+  app.init();
+})();
+</script>
+</body>
+</html>
